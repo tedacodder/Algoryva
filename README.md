@@ -141,6 +141,7 @@ The app is available at [http://localhost:3000](http://localhost:3000). For prod
 | Lessons | `/learn` | Browse and read the curriculum |
 | Practice | `/problems` | Filter and solve internal or external problems |
 | Visualizer | `/visualizer` | Run and step through algorithms with your own bounded input |
+| Cloud Studio | `/ide` | Write and organise Python, C++ and Java in the browser. Running code needs the execution service; see [docs/CLOUD_STUDIO.md](docs/CLOUD_STUDIO.md) |
 | Contests | `/contests` | Join virtual contests and view standings |
 | Dashboard | `/dashboard` | Progress, recommendations, streaks, and mastery |
 | Review | `/mistakes`, `/notes` | Track mistakes and personal notes |
