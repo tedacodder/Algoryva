@@ -75,7 +75,11 @@ export function createBot({ token, site, botInfo, docsUrl = null }) {
       const out = await action();
       return typeof out === "string" ? reply(ctx, out, opts) : replyHtml(ctx, out.html, opts);
     } catch (error) {
-      if (error instanceof SiteError) return reply(ctx, T.errorText(error.code), opts);
+      if (error instanceof SiteError) {
+        // Logs the code only (for example unauthorized or bot_api_misconfigured), so a config mismatch is visible in the logs.
+        console.error("site error:", error.code);
+        return reply(ctx, T.errorText(error.code), opts);
+      }
       console.error("action failed:", error?.name ?? "unknown");
       return reply(ctx, T.GENERIC, opts);
     }
@@ -88,7 +92,7 @@ export function createBot({ token, site, botInfo, docsUrl = null }) {
 
   // ---- actions shared by commands and buttons ---------------------------------------------------------------------
   const dailyOut = (data) => {
-    if (!data.problem) return data.text ?? T.GENERIC;
+    if (!data.problem) return data.text ?? T.errorText("cf_unavailable");
     const group = data.problem.group ? "👥 Group challenge · " : "";
     const header = `${pickOne(DAILY_OPENERS)} · ${group}${data.problem.day} UTC`;
     return { html: F.problemHtml(data.problem, { header, personalized: data.problem.personalized }) };
@@ -104,13 +108,13 @@ export function createBot({ token, site, botInfo, docsUrl = null }) {
     const data = await site.random(chatId(ctx), filter);
     if (data.problem) return { html: F.problemHtml(data.problem, { header: pickOne(RANDOM_OPENERS), personalized: data.problem.personalized }) };
     if (data.text) return data.text;
-    return { no_match: T.NO_MATCH, all_solved: T.ALL_SOLVED }[data.reason] ?? T.GENERIC;
+    return { no_match: T.NO_MATCH, all_solved: T.ALL_SOLVED }[data.reason] ?? T.errorText(data.reason);
   };
 
   const contestsAction = (ctx) => async () => {
     const data = await site.contests(chatId(ctx));
     if (data.contests?.length) return { html: F.contestsHtml(data.contests) };
-    return data.text ?? T.GENERIC;
+    return data.text ?? T.errorText("cf_unavailable");
   };
 
   const nextAction = (ctx) => async () => {
