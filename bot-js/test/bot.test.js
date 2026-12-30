@@ -482,3 +482,15 @@ test("/next shows every contest that starts at the soonest time, and not a later
   assert.doesNotMatch(h.sent[0].text, /Later Round/);
 });
 
+
+test("/daily, /random and /contests say Codeforces is down when the site has no data, instead of a generic error", async () => {
+  const down = { daily: async () => ({ day: "2026-12-30", text: null, problem: null }), random: async () => ({ reason: "cf_unavailable" }), contests: async () => ({ contests: [], text: null }) };
+  const h = makeHarness({ siteOverrides: down });
+  for (const text of ["/daily", "/random", "/contests"]) {
+    await h.bot.handleUpdate(h.update({ text }));
+  }
+  for (const msg of h.sent) {
+    assert.match(msg.text, /Codeforces is not answering right now/);
+    assert.doesNotMatch(msg.text, /Something went wrong/);
+  }
+});
