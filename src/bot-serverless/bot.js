@@ -359,6 +359,24 @@ export function createBot({ token, site, botInfo, docsUrl = null }) {
     }
   }
 
+  // Owner only, like /stats. "/announce <text>" previews the audience; "/announce send <text>" queues it for every private chat.
+  bot.command("announce", (ctx) => {
+    const owner = process.env.OWNER_TELEGRAM_ID;
+    if (!isPrivate(ctx) || !owner || String(ctx.from?.id) !== owner) {
+      return reply(ctx, "❓ Unknown command. Send /help for the list.");
+    }
+    const raw = (ctx.match ?? "").trim();
+    const send = /^send(\s|$)/.test(raw);
+    const text = (send ? raw.slice(4) : raw).trim();
+    if (!text) return reply(ctx, "📣 Usage:\n/announce <message> shows a preview.\n/announce send <message> queues it for every private chat.");
+    if (text.length > 1000) return reply(ctx, "📣 That message is over 1000 characters. Shorten it and try again.");
+    return act(ctx, async () => {
+      const result = await site.announce({ text, send });
+      if (!send) return `📣 Preview\n\n${text}\n\nThis would go to ${result.recipients} private chats. To send it, run: /announce send <same message>`;
+      return `📣 Queued for ${result.queued} private chats. Messages go out over the next few minutes.`;
+    });
+  });
+
   // Owner only. The owner's Telegram id is set in OWNER_TELEGRAM_ID. Anyone else gets the same reply as an unknown command.
   bot.command("stats", (ctx) => {
     const owner = process.env.OWNER_TELEGRAM_ID;
