@@ -397,8 +397,10 @@ export async function dueItems(key: Buffer, now: Date): Promise<DueItem[]> {
     }
     const handlesConnected = (await db.cfHandle.count({ where: { recipient: { chatHash: d.recipient.chatHash } } })) > 0;
     const text =
-      d.kind === "daily_cf"
-        ? renderDaily(problems ?? [], d.ref ?? "", d.key, d.recipient.kind, d.recipient.chatHash, handlesConnected)
+      d.kind === "announcement"
+        ? (d.ref ?? "")
+        : d.kind === "daily_cf"
+          ? renderDaily(problems ?? [], d.ref ?? "", d.key, d.recipient.kind, d.recipient.chatHash, handlesConnected)
         : d.kind === "reward"
           ? renderReward(d.ref ?? "")
           : renderContest(contests ?? [], d.ref ?? "", d.kind === "cf_posted" ? "cf_posted" : d.kind === "cf_2h" ? "cf_2h" : "contest_cf");
