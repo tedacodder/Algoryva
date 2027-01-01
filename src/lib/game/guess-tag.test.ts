@@ -191,3 +191,26 @@ describe("pickRound and view", () => {
     expect(lost.options.filter((o) => o.status === "missed")).toHaveLength(3);
   });
 });
+
+describe("identity stays hidden during play", () => {
+  it("does not send the problem name or link while the round is in play", () => {
+    const g = newGame("c", PROBLEM, "ab12", T0);
+    const { view } = respond(g, PROBLEM, "start", T0, 0, null);
+    expect(view.state).toBe("playing");
+    expect(view.title).toBe("");
+    expect(view.url).toBe("");
+    expect(view.rating).toBe(800);
+  });
+
+  it("reveals the name and link once the round is over", () => {
+    let g = newGame("c", PROBLEM, "ab12", T0);
+    for (const tag of PROBLEM.tags) {
+      const idx = optionsFor(PROBLEM.tags, g.seed).indexOf(tag);
+      g = applyTap(g, PROBLEM.tags, idx, T0).game;
+    }
+    const { view } = respond(g, PROBLEM, "finished", T0, 0, null);
+    expect(view.state).toBe("won");
+    expect(view.title).toBe("We Need the Zero");
+    expect(view.url).toContain("1805/A");
+  });
+});

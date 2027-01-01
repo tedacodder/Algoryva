@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { problemUrl, type CfProblem } from "@/lib/codeforces/pick";
+import { hintFor } from "@/lib/game/hints";
 
 /** Standard Codeforces tags. Wrong options are drawn from here, so every distractor is a real tag that could plausibly fit. */
 export const GAME_TAGS: readonly string[] = [
@@ -45,7 +46,8 @@ export type View = {
   mode: Mode;
   title: string;
   rating: number;
-  url: string;
+  url: string; // empty while playing, so the problem cannot be looked up from the board
+  hint: string | null;
   options: Option[];
   total: number;
   found: number;
@@ -200,9 +202,10 @@ export function viewOf(g: Game, problem: CfProblem, options: readonly string[], 
   return {
     state,
     mode: g.mode,
-    title: problem.name,
+    title: over ? problem.name : "",
     rating: problem.rating ?? 0,
-    url: problemUrl(problem),
+    url: over ? problemUrl(problem) : "",
+    hint: state === "playing" ? hintFor(g.contestId, g.index) : null,
     options: options.map((label, i) => {
       const bit = 1 << i;
       if (g.found & bit) return { label, status: "found" };
