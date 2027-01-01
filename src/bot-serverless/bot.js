@@ -1,6 +1,7 @@
 // The grammY bot. It holds no state of its own: every fact lives on the website (the database), so no session storage is needed.
 import { Bot, GrammyError, InlineKeyboard, Keyboard } from "grammy";
 import { SiteError } from "./site.js";
+import { registerGame } from "./game.js";
 import { toHtml } from "./render.js";
 import * as T from "./texts.js";
 import * as F from "./formatting.js";
@@ -461,5 +462,6 @@ export function createBot({ token, site, botInfo, docsUrl = null }) {
     return handlers[action]();
   });
 
+  registerGame(bot, site, { isPrivate });
   return bot;
 }
