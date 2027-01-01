@@ -65,5 +65,7 @@ export function createSite({ base, secret, fetchImpl = fetch }) {
     cfcheck: (chatId, contestId, handle) => post("community/cfcheck", { chatId, contestId, handle }, { timeoutMs: 60_000 }),
     stats: () => post("community/stats", {}, { timeoutMs: 60_000 }),
     announce: (body) => post("community/announce", body, { timeoutMs: 60_000 }),
+    gameRound: (body) => post("game/round", body),
+    gameTap: (body) => post("game/tap", body),
   };
 }
